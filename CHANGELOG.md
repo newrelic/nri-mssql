@@ -9,8 +9,13 @@ Unreleased section should follow [Release Toolkit](https://github.com/newrelic/r
 
 ## Unreleased
 
-### security
+## v2.43.0 - 2026-12-10
+
+### 🛡️ Security notices
 - Updated golang patch version to v1.27.4 to fix stdlib CVEs (CVE-2026-97054, GO-2026-6859)
+
+### ⛓️ Dependencies
+- Updated golang patch version to v1.27.5
 
 ## v2.41.0 - 2026-11-20
 
