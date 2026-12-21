@@ -9,6 +9,9 @@ Unreleased section should follow [Release Toolkit](https://github.com/newrelic/r
 
 ## Unreleased
 
+### security
+- Updated golang.org/x/net to v0.64.0 to address CVE-2026-97044 and CVE-2026-97047, with golang.org/x/crypto v0.60.0, golang.org/x/sys v0.50.0, golang.org/x/text v0.44.0 and golang.org/x/sync v0.25.0
+
 ## v2.43.0 - 2026-12-10
 
 ### 🛡️ Security notices
