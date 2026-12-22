@@ -30,7 +30,7 @@ func TestGenerateAndIngestExecutionPlan_Success(t *testing.T) {
 
 	mock.ExpectQuery(executionPlanQueryPattern).
 		WillReturnRows(sqlmock.NewRows([]string{
-			"query_id", "sql_text", "plan_handle", "query_plan_id",
+			"query_id", "sql_text", "database_name", "plan_handle", "query_plan_id",
 			"avg_elapsed_time_ms", "execution_count", "NodeId",
 			"PhysicalOp", "LogicalOp", "EstimateRows",
 			"EstimateIO", "EstimateCPU", "AvgRowSize",
@@ -39,7 +39,7 @@ func TestGenerateAndIngestExecutionPlan_Success(t *testing.T) {
 			"SpillOccurred", "NoJoinPredicate",
 		}).
 			AddRow(
-				[]uint8{0x01, 0x02}, "SELECT * FROM table", []byte{0x01, 0x02},
+				[]uint8{0x01, 0x02}, "SELECT * FROM table", "testdb", []byte{0x01, 0x02},
 				[]uint8{0x01, 0x02, 0x03}, 100, 10,
 				1, "PhysicalOp1", "LogicalOp1", 100,
 				1.0, 0.5, 4.0, "Row",
@@ -98,7 +98,7 @@ func TestProcessExecutionPlans_Success(t *testing.T) {
 	// Mocking SQL response to match expected output
 	mock.ExpectQuery(executionPlanQueryPattern).
 		WillReturnRows(sqlmock.NewRows([]string{
-			"query_id", "sql_text", "plan_handle", "query_plan_id",
+			"query_id", "sql_text", "database_name", "plan_handle", "query_plan_id",
 			"avg_elapsed_time_ms", "execution_count", "NodeId",
 			"PhysicalOp", "LogicalOp", "EstimateRows",
 			"EstimateIO", "EstimateCPU", "AvgRowSize",
@@ -107,7 +107,7 @@ func TestProcessExecutionPlans_Success(t *testing.T) {
 			"SpillOccurred", "NoJoinPredicate",
 		}).
 			AddRow(
-				[]uint8{0x01, 0x02}, "SELECT * FROM some_table", []byte{0x01, 0x02},
+				[]uint8{0x01, 0x02}, "SELECT * FROM some_table", "testdb", []byte{0x01, 0x02},
 				[]uint8{0x01, 0x02, 0x03}, 100, 10, // Replace with realistic/mock values
 				1, "PhysicalOp1", "LogicalOp1", 100,
 				1.0, 0.5, 4.0, "Row",
@@ -378,9 +378,8 @@ func TestLoadQueries_SlowQueries(t *testing.T) {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	// The function seems to format but then append format errors, so let's expect what we actually get
-	// From the error: original query gets formatted (replacing %d with 0,0) + the error appended
-	expectedQuery := fmt.Sprintf(configQueries[slowQueriesIndex].Query, 0, 0) + "%!(EXTRA int=0, int=4094)"
+	// The function formats the query with IntervalSeconds and TextTruncateLimit
+	expectedQuery := fmt.Sprintf(configQueries[slowQueriesIndex].Query, 0, config.TextTruncateLimit)
 	if queries[slowQueriesIndex].Query != expectedQuery {
 		t.Errorf("expected: %s, got: %s", expectedQuery, queries[slowQueriesIndex].Query)
 	}
@@ -512,13 +511,12 @@ func TestLoadQueries_AllTypes_AllFormats(t *testing.T) {
 		QueryMonitoringCountThreshold:        25,
 		QueryMonitoringResponseTimeThreshold: 35,
 	}
-	// Expected queries after formatting - based on actual function behavior from error messages
-	// The function seems to format some arguments but then append format errors for extra unused arguments
+	// Expected queries after formatting
 	expectedQueries := []models.QueryDetailsDto{
 		{
 			EventName: "MSSQLTopSlowQueries",
 			Type:      "slowQueries",
-			Query:     fmt.Sprintf(config.Queries[0].Query, sampleArgs.QueryMonitoringFetchInterval, sampleArgs.QueryMonitoringCountThreshold) + "%!(EXTRA int=35, int=4094)",
+			Query:     fmt.Sprintf(config.Queries[0].Query, sampleArgs.QueryMonitoringFetchInterval, config.TextTruncateLimit),
 		},
 		{
 			EventName: "MSSQLWaitTimeAnalysis",
@@ -757,6 +755,94 @@ func TestRemoveDMVComments(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := RemoveDMVComments(tt.input)
+			assert.Equal(t, tt.expected, result)
+		})
+	}
+}
+
+func TestIsSystemDatabase(t *testing.T) {
+	master := "master"
+	model := "model"
+	msdb := "msdb"
+	tempdb := "tempdb"
+	masterUpper := "MASTER"
+	tempdbMixed := "TempDB"
+	masterPadded := "  master  "
+	userDB := "AdventureWorks"
+	userDBLower := "production"
+	empty := ""
+	whitespaceOnly := "   "
+
+	tests := []struct {
+		name     string
+		input    *string
+		expected bool
+	}{
+		{
+			name:     "nil database name is not a system database (cross-DB ETL, dbid=0)",
+			input:    nil,
+			expected: false,
+		},
+		{
+			name:     "empty database name is not a system database",
+			input:    &empty,
+			expected: false,
+		},
+		{
+			name:     "whitespace-only database name is not a system database",
+			input:    &whitespaceOnly,
+			expected: false,
+		},
+		{
+			name:     "master is a system database",
+			input:    &master,
+			expected: true,
+		},
+		{
+			name:     "model is a system database",
+			input:    &model,
+			expected: true,
+		},
+		{
+			name:     "msdb is a system database",
+			input:    &msdb,
+			expected: true,
+		},
+		{
+			name:     "tempdb is a system database",
+			input:    &tempdb,
+			expected: true,
+		},
+		{
+			name:     "MASTER (uppercase) is a system database (case-insensitive)",
+			input:    &masterUpper,
+			expected: true,
+		},
+		{
+			name:     "TempDB (mixed case) is a system database (case-insensitive)",
+			input:    &tempdbMixed,
+			expected: true,
+		},
+		{
+			name:     "padded master is a system database (whitespace trimmed)",
+			input:    &masterPadded,
+			expected: true,
+		},
+		{
+			name:     "AdventureWorks is a user database",
+			input:    &userDB,
+			expected: false,
+		},
+		{
+			name:     "production is a user database",
+			input:    &userDBLower,
+			expected: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := IsSystemDatabase(tt.input)
 			assert.Equal(t, tt.expected, result)
 		})
 	}

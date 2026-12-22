@@ -61,6 +61,8 @@
                   "DatabaseName",
                   "ExecutionCount",
                   "LastExecutionTimestamp",
+                  "MaxElapsedTimeMS",
+                  "MinElapsedTimeMS",
                   "QueryID",
                   "QueryText",
                   "SchemaName",
@@ -103,6 +105,14 @@
                     "format": "date-time",
                     "description": "Timestamp of the last execution"
                   },
+                  "MinElapsedTimeMS": {
+                    "type": "number",
+                    "description": "Minimum elapsed time of any single execution of the query group, in milliseconds"
+                  },
+                  "MaxElapsedTimeMS": {
+                    "type": "number",
+                    "description": "Maximum elapsed time of any single execution of the query group, in milliseconds"
+                  },
                   "QueryID": {
                     "type": "string",
                     "description": "Unique identifier for the query"
@@ -117,7 +127,7 @@
                   },
                   "StatementType": {
                     "type": "string",
-                    "enum": ["SELECT", "UPDATE", "INSERT", "DELETE"],
+                    "enum": ["SELECT", "UPDATE", "INSERT", "DELETE", "OTHER"],
                     "description": "Type of SQL statement"
                   },
                   "event_type": {

@@ -9,6 +9,150 @@ Unreleased section should follow [Release Toolkit](https://github.com/newrelic/r
 
 ## Unreleased
 
+### security
+- Updated golang.org/x/net to v0.64.0 to address CVE-2026-97044 and CVE-2026-97047, with golang.org/x/crypto v0.60.0, golang.org/x/sys v0.50.0, golang.org/x/text v0.44.0 and golang.org/x/sync v0.25.0
+
+## v2.43.0 - 2026-12-10
+
+### 🛡️ Security notices
+- Updated golang patch version to v1.27.4 to fix stdlib CVEs (CVE-2026-97054, GO-2026-6859)
+
+### ⛓️ Dependencies
+- Updated golang patch version to v1.27.5
+
+## v2.41.0 - 2026-11-20
+
+### 🛡️ Security notices
+- Updated golang patch version to v1.26.11 to fix stdlib CVEs
+
+### ⛓️ Dependencies
+- Updated github.com/microsoft/go-mssqldb to v1.12.0 - [Changelog 🔗](https://github.com/microsoft/go-mssqldb/releases/tag/v1.12.0)
+
+## v2.40.0 - 2026-11-07
+
+### 🛡️ Security notices
+- Updated golang.org/x/net to v0.62.0 to address GO-2026-6860 and GO-2026-6866, with golang.org/x/crypto v0.58.0, golang.org/x/sync v0.24.0, golang.org/x/sys v0.49.0 and golang.org/x/text v0.43.0
+
+## v2.39.1 - 2026-10-28
+
+### 🛡️ Security notices
+- Updated go module directive to v1.26.10 to address stdlib CVE-2026-111943, along with CVE-2026-78667, CVE-2026-78669, CVE-2026-97031, CVE-2026-56866, CVE-2026-78659, CVE-2026-78660, CVE-2026-78663, CVE-2026-94439, CVE-2026-94440, CVE-2026-94448, CVE-2026-97030, CVE-2026-97032, CVE-2026-56857
+- `golang.org/x/net` v0.60.0 already addresses CVE-2026-78669, CVE-2026-78659, CVE-2026-78660, CVE-2026-78663, and CVE-2026-97032
+- Updated go module directive to v1.26.9 to address stdlib CVEs: CVE-2026-78667, CVE-2026-78669, CVE-2026-97031, CVE-2026-56866, CVE-2026-78663, CVE-2026-94439, CVE-2026-94448, CVE-2026-97032, CVE-2026-56857
+- Upgraded `golang.org/x/net` from v0.58.0 to v0.60.0 to address CVE-2026-78669, CVE-2026-78663, and CVE-2026-97032
+- Updated `golang.org/x/crypto` to v0.57.0, `golang.org/x/sync` to v0.23.0, `golang.org/x/sys` to v0.48.0, and `golang.org/x/text` to v0.42.0
+
+## v2.39.0 - 2026-09-29
+
+### 🛡️ Security notices
+- Signed the Windows `nri-mssql.exe` binary during the installer build, not just the `.msi` wrapper, fixing Defender/VirusTotal false-positive detections.
+- Upgraded `golang.org/x/crypto` from v0.55.0 to v0.56.0 to fix [GO-2026-6355](https://pkg.go.dev/vuln/GO-2026-6355) and [GO-2026-6354](https://pkg.go.dev/vuln/GO-2026-6354) (SSH channel deadlock DoS)
+
+### ⛓️ Dependencies
+- Updated github.com/microsoft/go-mssqldb to v1.11.2 - [Changelog 🔗](https://github.com/microsoft/go-mssqldb/releases/tag/v1.11.2)
+
+## v2.38.0 - 2026-09-01
+
+### 🛡️ Security notices
+- Updated go module directive to v1.26.6 to address CVEs in net/http, crypto/tls, encoding/asn1, encoding/xml, and golang.org/x/mod (#303)
+
+### 🚀 Enhancements
+- Updated github.com/microsoft/go-mssqldb to v1.11.0 (#304)
+- Updated github.com/stretchr/testify to v1.12.1 (#301)
+
+### ⛓️ Dependencies
+- Updated github.com/microsoft/go-mssqldb to v1.11.0 - [Changelog 🔗](https://github.com/microsoft/go-mssqldb/releases/tag/v1.11.0)
+
+## v2.37.0 - 2026-08-11
+
+### 🛡️ Security notices
+- Added explicit least-privilege `permissions` blocks to GitHub Actions workflows
+- Added `security-events: write` permission to the security scan workflow so scan results can be uploaded
+
+## v2.36.0 - 2026-08-04
+
+### 🛡️ Security notices
+- Upgraded `golang.org/x/net` from v0.56.0 to v0.57.0 to fix [CVE-2026-46600](https://www.cve.org/CVERecord?id=CVE-2026-46600) (SVCB/HTTPS RR parsing panic), [CVE-2026-33814](https://www.cve.org/CVERecord?id=CVE-2026-33814) (HTTP/2 infinite loop), [CVE-2026-25680](https://www.cve.org/CVERecord?id=CVE-2026-25680) (HTML parser DoS), [CVE-2026-39821](https://www.cve.org/CVERecord?id=CVE-2026-39821) (IDNA privilege escalation), and multiple HTML XSS vulnerabilities ([CVE-2026-27136](https://www.cve.org/CVERecord?id=CVE-2026-27136), [CVE-2026-25681](https://www.cve.org/CVERecord?id=CVE-2026-25681), [CVE-2026-42502](https://www.cve.org/CVERecord?id=CVE-2026-42502), [CVE-2026-42506](https://www.cve.org/CVERecord?id=CVE-2026-42506)\)
+- Upgraded `golang.org/x/crypto` from v0.53.0 to v0.54.0
+- Upgraded `golang.org/x/sys` from v0.46.0 to v0.47.0
+- Upgraded `golang.org/x/text` from v0.38.0 to v0.40.0
+
+## v2.35.0 - 2026-07-21
+
+### 🚀 Enhancements
+- Added `DatabaseName` field to `MSSQLQueryExecutionPlans` query.
+
+### ⛓️ Dependencies
+- Updated golang patch version to v1.26.5
+
+## v2.34.0 - 2026-07-07
+
+### 🛡️ Security notices
+- Fixed second-order SQL injection where raw database names from `sys.databases` were spliced into SQL templates without escaping. A principal with only `dbcreator` rights could create a database whose name contained arbitrary T-SQL, which the monitoring agent executed on every collection cycle. Fixed by switching to bracket-quoted identifiers (`USE [...]`) and escaping `]` → `]]` in `dbNameReplace` for reserved space metrics, and applying the same bracket-quoting in custom metrics database prefix construction
+
+### 🐞 Bug fixes
+- Replaced `GETUTCDATE()` with `SYSDATETIME()` in DMV slow query lookback filter to correctly match `last_execution_time` (which is local server time) and prevent queries from being erroneously excluded on servers not in UTC
+
+## v2.33.0 - 2026-06-16
+
+### 🛡️ Security notices
+- Updated golang to v1.26.4
+- Replaced goversioninfo with go-winres for Windows exe metadata generation
+
+### 🚀 Enhancements
+- Logged per-query execution duration to help diagnose slow queries during peak load
+
+### 🐞 Bug fixes
+- Enforced per-query execution timeout via `context.WithTimeout` so blocked queries are cancelled at the configured `TIMEOUT` instead of stalling the integration
+- Fixed `IsSystemDatabase` filtering out queries with `NULL` database names, which caused `MSSQLTopSlowQueries` to drop data on servers running cross-database ETL workloads
+- Routed QPM queries through `SQLConnection.Queryx` so the per-query timeout applies on all query paths
+
+## v2.31.0 - 2026-06-02
+
+### 🚀 Enhancements
+- Added `min_elapsed_time_ms` and `max_elapsed_time_ms` fields to the `MSSQLTopSlowQueries` event, surfacing the minimum and maximum single-execution elapsed time for each grouped query (NR-558077)
+
+### 🐞 Bug fixes
+- Removed the hardcoded upper-bound version check on Azure SQL in qpm validation so engine v17.x reported by Azure SQL Managed Instance (Always-up-to-date update policy) is accepted
+
+## v2.30.0 - 2026-05-15
+
+### 🛡️ Security notices
+- Updated golang to v1.25.10
+
+## v2.29.1 - 2026-05-05
+
+### ⛓️ Dependencies
+- Updated github.com/microsoft/go-mssqldb to v1.10.0 - [Changelog 🔗](https://github.com/microsoft/go-mssqldb/releases/tag/v1.10.0)
+
+## v2.29.0 - 2026-04-17
+
+### 🛡️ Security notices
+- upgrade go to v1.25.9
+
+### 🚀 Enhancements
+- Updated the prevalidation check for qpm to allow windows authentication mode
+
+## v2.28.0 - 2026-03-27
+
+### 🛡️ Security notices
+- update go to v1.25.8
+
+### 🚀 Enhancements
+- Updated QPM Slow and Wait event queries
+- update last supported version check
+
+## v2.27.1 - 2026-03-03
+
+### ⛓️ Dependencies
+- Updated github.com/microsoft/go-mssqldb to v1.9.8 - [Changelog 🔗](https://github.com/microsoft/go-mssqldb/releases/tag/v1.9.8)
+
+## v2.27.0 - 2026-02-10
+
+### 🛡️ Security notices
+- Updated golang patch version to v1.25.7
+- Updated golang patch version to v1.25.6
+
 ## v2.26.0 - 2026-01-20
 
 ### 🚀 Enhancements
